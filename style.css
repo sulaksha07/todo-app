@@ -1,0 +1,206 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #f3e7ff 0%, #fce4ec 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: #333;
+}
+
+.container {
+    max-width: 620px;
+    margin: auto;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(155, 107, 178, 0.15);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 8px;
+    color: #4a2c5e;
+}
+
+.subtitle {
+    text-align: center;
+    color: #8c6d9e;
+    margin-bottom: 25px;
+}
+
+/* Reminder Banner */
+.reminder-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #fff0f6;
+    border: 1px solid #f48fb1;
+    color: #880e4f;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.reminder-banner.hidden {
+    display: none;
+}
+
+.dismiss-btn {
+    background: #d81b60;
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.dismiss-btn:hover {
+    background: #ad1457;
+}
+
+/* Input Section */
+.input-card {
+    background: #faf5ff;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #ead6fa;
+    margin-bottom: 22px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dcc2f2;
+    border-radius: 8px;
+    font-size: 15px;
+    margin-bottom: 12px;
+    outline: none;
+}
+
+input[type="text"]:focus {
+    border-color: #9c27b0;
+}
+
+.input-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.time-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #5e3b73;
+    font-weight: bold;
+}
+
+input[type="time"] {
+    padding: 8px 10px;
+    border: 1px solid #dcc2f2;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #4a2c5e;
+    background: white;
+}
+
+.reminder-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #5e3b73;
+    cursor: pointer;
+    user-select: none;
+}
+
+.reminder-label input[type="checkbox"] {
+    accent-color: #9c27b0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+button {
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #9c27b0, #e91e63);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+/* Task List */
+ul {
+    list-style: none;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    border-bottom: 1px solid #f3e5f5;
+}
+
+.task-content {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.task-time {
+    background: #f3e5f5;
+    color: #7b1fa2;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.reminder-badge {
+    background: #fce4ec;
+    color: #c2185b;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.completed .task-text {
+    text-decoration: line-through;
+    color: #b39ddb;
+}
+
+.completed .task-time,
+.completed .reminder-badge {
+    opacity: 0.5;
+}
+
+.delete-btn {
+    background: #ef5350;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.delete-btn:hover {
+    background: #d32f2f;
+}
