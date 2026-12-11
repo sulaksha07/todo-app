@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My To-Do App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>My To-Do List</h1>
+        <p class="subtitle">Organize your day, one task at a time.</p>
+
+        <!-- Reminder Alert Banner (hidden until a task's time arrives) -->
+        <div id="reminderBanner" class="reminder-banner hidden">
+            <span id="reminderMessage"></span>
+            <button onclick="dismissReminder()" class="dismiss-btn">Got it</button>
+        </div>
+
+        <div class="input-card">
+            <input type="text" id="taskInput" placeholder="Enter a new task...">
+            
+            <div class="input-options">
+                <label class="time-label">
+                    <span>Time for completion:</span>
+                    <input type="time" id="taskTime">
+                </label>
+
+                <label class="reminder-label">
+                    <input type="checkbox" id="taskReminder" checked>
+                    <span>Set Reminder</span>
+                </label>
+
+                <button onclick="addTask()" class="add-btn">Add Task</button>
+            </div>
+        </div>
+
+        <ul id="taskList"></ul>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
