@@ -314,20 +314,5 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <script src="app.js"></script>
-  <script>
-    // Safety fallback: ensure the name prompt is visible on first visit
-    // even if JS runs in an unexpected way.
-    (function () {
-      try {
-        var hasName = localStorage.getItem('tt_todo_name');
-        var modal = document.getElementById('nameModal');
-        if (!hasName && modal) modal.classList.add('show');
-      } catch (e) {
-        // If storage is blocked, still show the prompt.
-        var modal2 = document.getElementById('nameModal');
-        if (modal2) modal2.classList.add('show');
-      }
-    })();
-  </script>
 </body>
 </html>
