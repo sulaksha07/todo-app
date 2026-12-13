@@ -11,7 +11,7 @@
 </head>
 <body>
   <!-- Name Modal -->
-  <div id="nameModal" class="modal-overlay show">
+  <div id="nameModal" class="modal-overlay">
     <div class="modal-card">
       <div class="modal-logo">TT</div>
       <h2>Welcome to TT Todo</h2>
@@ -313,6 +313,73 @@
   <!-- Toast container -->
   <div id="toastContainer" class="toast-container"></div>
 
+  <script>
+    // Name-prompt boot script.
+    // Deliberately tiny, plain ES5, and inline so it works even when app.js
+    // cannot be loaded from the Android assets folder. It never relies on
+    // app.js to close the popup, so the app can never get stuck here.
+    (function () {
+      var modal = document.getElementById('nameModal');
+      var form = document.getElementById('nameForm');
+      var input = document.getElementById('nameInput');
+
+      function readName() {
+        var n = '';
+        try { n = localStorage.getItem('tt_todo_name') || ''; } catch (e) { n = ''; }
+        if (!n) { n = window.__ttTodoName || ''; }
+        return String(n).trim();
+      }
+
+      window.__ttShowNameModal = function () {
+        if (!modal) { return; }
+        modal.classList.add('show');
+        modal.style.display = '';
+        try { input.focus(); } catch (e) {}
+      };
+
+      window.__ttHideNameModal = function () {
+        if (!modal) { return; }
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+      };
+
+      window.__ttTodoName = readName();
+
+      if (window.__ttTodoName) {
+        window.__ttHideNameModal();
+      } else {
+        window.__ttShowNameModal();
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var value = input ? String(input.value || '').trim() : '';
+          if (!value) {
+            try { input.focus(); } catch (err) {}
+            return;
+          }
+
+          window.__ttTodoName = value;
+          try { localStorage.setItem('tt_todo_name', value); } catch (err) {}
+          try { if (input) { input.value = ''; } } catch (err) {}
+
+          // Update the greeting right away, even if app.js never loaded.
+          var greeting = document.getElementById('greetingText');
+          if (greeting) { greeting.textContent = 'Hi, ' + value + '!'; }
+          var avatar = document.getElementById('avatarBadge');
+          if (avatar) { avatar.textContent = value.charAt(0).toUpperCase(); }
+
+          // Close the prompt FIRST so nothing can keep it on screen.
+          window.__ttHideNameModal();
+
+          if (typeof window.__ttOnNameSet === 'function') {
+            try { window.__ttOnNameSet(value); } catch (err) {}
+          }
+        });
+      }
+    })();
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
