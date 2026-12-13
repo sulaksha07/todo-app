@@ -310,13 +310,16 @@
     const name = getName();
     if (!name) {
       nameModal.classList.add('show');
-      nameModal.style.display = 'flex';
       // focus input slightly after render
       setTimeout(() => nameInput.focus(), 100);
     } else {
-      nameModal.classList.remove('show');
-      nameModal.style.display = 'none';
+      hideNameModal();
     }
+  }
+
+  function hideNameModal() {
+    nameModal.classList.remove('show');
+    nameModal.style.display = '';
   }
 
   function setupNameForm() {
@@ -329,9 +332,10 @@
       }
       setName(value);
       nameInput.value = '';
-      nameModal.classList.remove('show');
+      hideNameModal();
       updateGreeting();
       showToast(`Welcome, ${value}!`, 'success');
+      showPage('home');
       render();
     });
   }
@@ -918,7 +922,6 @@
 
     // Refresh the "today" label / overdue badges periodically
     setInterval(() => {
-      // Only re-render if the app is visible; cheap either way
       render();
     }, 60000);
   }
