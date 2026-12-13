@@ -1,44 +1,333 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My To-Do App</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TT Todo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <div class="container">
-        <h1>My To-Do List</h1>
-        <p class="subtitle">Organize your day, one task at a time.</p>
-
-        <!-- Reminder Alert Banner (hidden until a task's time arrives) -->
-        <div id="reminderBanner" class="reminder-banner hidden">
-            <span id="reminderMessage"></span>
-            <button onclick="dismissReminder()" class="dismiss-btn">Got it</button>
-        </div>
-
-        <div class="input-card">
-            <input type="text" id="taskInput" placeholder="Enter a new task...">
-            
-            <div class="input-options">
-                <label class="time-label">
-                    <span>Time for completion:</span>
-                    <input type="time" id="taskTime">
-                </label>
-
-                <label class="reminder-label">
-                    <input type="checkbox" id="taskReminder" checked>
-                    <span>Set Reminder</span>
-                </label>
-
-                <button onclick="addTask()" class="add-btn">Add Task</button>
-            </div>
-        </div>
-
-        <ul id="taskList"></ul>
+  <!-- Name Modal -->
+  <div id="nameModal" class="modal-overlay show">
+    <div class="modal-card">
+      <div class="modal-logo">TT</div>
+      <h2>Welcome to TT Todo</h2>
+      <p>Let's get to know you. What should we call you?</p>
+      <form id="nameForm">
+        <input type="text" id="nameInput" placeholder="Enter your name" maxlength="30" autocomplete="name" required>
+        <button type="submit" class="btn-primary">Get Started</button>
+      </form>
+      <p class="modal-note">Your name is saved on this device so we can greet you next time.</p>
     </div>
+  </div>
 
-    <script src="script.js"></script>
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">TT</div>
+        <div class="brand-text">
+          <span class="brand-name">TT Todo</span>
+          <span class="brand-tagline">Plan. Do. Done.</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="home">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+          </span>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-page="tasks">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span>Task</span>
+        </button>
+        <button class="nav-item" data-page="completed">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+          <span>Completed Task</span>
+        </button>
+        <button class="nav-item" data-page="pending">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </span>
+          <span>Pending Task</span>
+        </button>
+        <button class="nav-item" data-page="performance">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20v-14"/></svg>
+          </span>
+          <span>Performance</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item signout" id="signOutBtn">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </span>
+          <span>Sign Out</span>
+        </button>
+        <p class="sidebar-note">Made with care by TT</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="topbar-logo" aria-label="TT logo">TT</div>
+          <div>
+            <p class="greeting" id="greetingText">Hi, there!</p>
+            <p class="date-text" id="currentDateText"></p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="avatar" id="avatarBadge">T</div>
+        </div>
+      </header>
+
+      <!-- HOME PAGE -->
+      <section class="page active" id="page-home">
+        <div class="page-header">
+          <div>
+            <h1>Your Dashboard</h1>
+            <p class="page-subtitle">A quick look at what's on your plate.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+            </div>
+            <div>
+              <p class="stat-label">Total Tasks</p>
+              <p class="stat-value" id="statTotal">0</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon pink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <div>
+              <p class="stat-label">Pending</p>
+              <p class="stat-value" id="statPending">0</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <p class="stat-label">Completed</p>
+              <p class="stat-value" id="statCompleted">0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Pending Tasks</h2>
+              <p class="panel-subtitle">Sorted by due date (oldest first)</p>
+            </div>
+            <button class="btn-secondary btn-small" id="goToTaskBtn">+ Add Task</button>
+          </div>
+          <div id="homePendingList" class="task-list"></div>
+        </div>
+      </section>
+
+      <!-- TASK PAGE -->
+      <section class="page" id="page-tasks">
+        <div class="page-header">
+          <div>
+            <h1>Add a New Task</h1>
+            <p class="page-subtitle">Plan your work and set a reminder so nothing slips through.</p>
+          </div>
+        </div>
+
+        <div class="panel form-panel">
+          <form id="taskForm" class="task-form">
+            <div class="form-group">
+              <label for="taskTitle">Task</label>
+              <input type="text" id="taskTitle" placeholder="What do you need to do?" required maxlength="120">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="taskDate">Date of completion</label>
+                <input type="date" id="taskDate" required>
+              </div>
+              <div class="form-group">
+                <label for="taskTime">Time</label>
+                <input type="time" id="taskTime" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="taskReminder">Reminder</label>
+              <select id="taskReminder">
+                <option value="none">No reminder</option>
+                <option value="0">At time of task</option>
+                <option value="5">5 minutes before</option>
+                <option value="15">15 minutes before</option>
+                <option value="30">30 minutes before</option>
+                <option value="60">1 hour before</option>
+                <option value="1440">1 day before</option>
+              </select>
+              <p class="field-hint">You'll get a browser notification when it's time (allow notifications when prompted).</p>
+            </div>
+            <div class="form-group">
+              <label for="taskNotes">Notes (optional)</label>
+              <textarea id="taskNotes" rows="3" placeholder="Any extra details..."></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Add Task</button>
+              <button type="reset" class="btn-ghost">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel" id="notificationBanner">
+          <div class="notification-row">
+            <div>
+              <h3>🔔 Notifications</h3>
+              <p class="panel-subtitle" id="notificationStatus">Enable notifications to receive reminders for your tasks.</p>
+            </div>
+            <button class="btn-secondary btn-small" id="enableNotificationsBtn">Enable</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPLETED PAGE -->
+      <section class="page" id="page-completed">
+        <div class="page-header">
+          <div>
+            <h1>Completed Tasks</h1>
+            <p class="page-subtitle">Everything you've accomplished. Nice work!</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Done</h2>
+              <p class="panel-subtitle">Latest completed shown first</p>
+            </div>
+            <span class="count-pill" id="completedCountPill">0</span>
+          </div>
+          <div id="completedList" class="task-list"></div>
+        </div>
+      </section>
+
+      <!-- PENDING PAGE -->
+      <section class="page" id="page-pending">
+        <div class="page-header">
+          <div>
+            <h1>Pending Tasks</h1>
+            <p class="page-subtitle">Tasks that still need your attention.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>To Do</h2>
+              <p class="panel-subtitle">Latest added shown first</p>
+            </div>
+            <span class="count-pill" id="pendingCountPill">0</span>
+          </div>
+          <div id="pendingList" class="task-list"></div>
+        </div>
+      </section>
+
+      <!-- PERFORMANCE PAGE -->
+      <section class="page" id="page-performance">
+        <div class="page-header">
+          <div>
+            <h1>Performance</h1>
+            <p class="page-subtitle">Your weekly progress at a glance.</p>
+          </div>
+        </div>
+
+        <div class="performance-hero panel">
+          <div class="performance-hero-left">
+            <p class="perf-label">This Week</p>
+            <h2 id="perfWeekRange">—</h2>
+            <p class="perf-description" id="perfDescription">Complete tasks to see your weekly performance.</p>
+            <div class="perf-stats-row">
+              <div class="perf-mini">
+                <span class="perf-mini-value" id="perfTotal">0</span>
+                <span class="perf-mini-label">Total</span>
+              </div>
+              <div class="perf-mini">
+                <span class="perf-mini-value" id="perfCompleted">0</span>
+                <span class="perf-mini-label">Completed</span>
+              </div>
+              <div class="perf-mini">
+                <span class="perf-mini-value" id="perfPending">0</span>
+                <span class="perf-mini-label">Pending</span>
+              </div>
+            </div>
+          </div>
+          <div class="performance-hero-right">
+            <div class="score-ring">
+              <svg viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                <circle class="ring-fill" id="perfRing" cx="60" cy="60" r="52"/>
+              </svg>
+              <div class="score-ring-inner">
+                <span class="score-percent" id="perfPercent">0%</span>
+                <span class="score-caption">completed</span>
+              </div>
+            </div>
+            <div class="traffic-light" id="trafficLight">
+              <div class="light red" id="lightRed"></div>
+              <div class="light yellow" id="lightYellow"></div>
+              <div class="light green" id="lightGreen"></div>
+            </div>
+            <p class="traffic-label" id="trafficLabel">No data yet</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Weekly Breakdown</h2>
+              <p class="panel-subtitle">Performance for recent weeks (based on tasks due that week)</p>
+            </div>
+          </div>
+          <div id="weeklyBreakdown" class="weekly-breakdown"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script>
+    // Safety fallback: ensure the name prompt is visible on first visit
+    // even if JS runs in an unexpected way.
+    (function () {
+      try {
+        var hasName = localStorage.getItem('tt_todo_name');
+        var modal = document.getElementById('nameModal');
+        if (!hasName && modal) modal.classList.add('show');
+      } catch (e) {
+        // If storage is blocked, still show the prompt.
+        var modal2 = document.getElementById('nameModal');
+        if (modal2) modal2.classList.add('show');
+      }
+    })();
+  </script>
 </body>
 </html>
