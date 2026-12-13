@@ -13,6 +13,7 @@ Technologies Used:
 
 Development Status:
 Currently under development. New features and improvements will be added gradually.
+
 Project Goal:
 To build a simple, user-friendly task management application while learning web development and JavaScript.
 
