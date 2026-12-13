@@ -10,6 +10,7 @@ Technologies Used:
 - HTML
 - CSS
 - JavaScript
+
 Development Status:
 Currently under development. New features and improvements will be added gradually.
 Project Goal:
