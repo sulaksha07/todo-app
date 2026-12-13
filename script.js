@@ -49,29 +49,42 @@
   }
 
   function saveTasks() {
-    localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+    try {
+      localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+    } catch (e) {
+      // Storage may be blocked (e.g. Android WebView without DOM storage).
+      // Keep the in-memory list usable for this session.
+    }
   }
 
   function getName() {
     try {
-      return (localStorage.getItem(STORAGE_KEYS.name) || window.__ttTodoName || '').trim();
+      const stored = (localStorage.getItem(STORAGE_KEYS.name) || '').trim();
+      if (stored) return stored;
     } catch (e) {
-      return (window.__ttTodoName || '').trim();
+      // fall through to the in-memory name
     }
+    return String(window.__ttTodoName || '').trim();
   }
 
   function setName(name) {
+    const value = String(name || '').trim();
+    window.__ttTodoName = value;
     try {
-      localStorage.setItem(STORAGE_KEYS.name, name.trim());
+      localStorage.setItem(STORAGE_KEYS.name, value);
     } catch (e) {
       // Storage may be blocked in some environments; keep the app usable.
-      window.__ttTodoName = name.trim();
     }
   }
 
   function clearAllData() {
-    localStorage.removeItem(STORAGE_KEYS.name);
-    localStorage.removeItem(STORAGE_KEYS.tasks);
+    window.__ttTodoName = '';
+    try {
+      localStorage.removeItem(STORAGE_KEYS.name);
+      localStorage.removeItem(STORAGE_KEYS.tasks);
+    } catch (e) {
+      // ignore blocked storage
+    }
     tasks = [];
   }
 
@@ -307,37 +320,37 @@
   }
 
   function showNameModalIfNeeded() {
-    const name = getName();
-    if (!name) {
-      nameModal.classList.add('show');
-      // focus input slightly after render
-      setTimeout(() => nameInput.focus(), 100);
+    if (!getName()) {
+      if (typeof window.__ttShowNameModal === 'function') {
+        window.__ttShowNameModal();
+      } else {
+        nameModal.classList.add('show');
+      }
     } else {
       hideNameModal();
     }
   }
 
   function hideNameModal() {
+    if (typeof window.__ttHideNameModal === 'function') {
+      window.__ttHideNameModal();
+      return;
+    }
     nameModal.classList.remove('show');
-    nameModal.style.display = '';
+    nameModal.style.display = 'none';
   }
 
   function setupNameForm() {
-    nameForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const value = nameInput.value.trim();
-      if (!value) {
-        nameInput.focus();
-        return;
-      }
-      setName(value);
-      nameInput.value = '';
-      hideNameModal();
+    // The inline boot script in index.html owns the name form, so it keeps
+    // working even if this file fails to load. It calls back into here so the
+    // dashboard, greeting and welcome toast all refresh together.
+    window.__ttOnNameSet = function (name) {
+      setName(name);
       updateGreeting();
-      showToast(`Welcome, ${value}!`, 'success');
+      showToast(`Welcome, ${name}!`, 'success');
       showPage('home');
       render();
-    });
+    };
   }
 
   // ----------------------------
@@ -922,6 +935,7 @@
 
     // Refresh the "today" label / overdue badges periodically
     setInterval(() => {
+      // Only re-render if the app is visible; cheap either way
       render();
     }, 60000);
   }
